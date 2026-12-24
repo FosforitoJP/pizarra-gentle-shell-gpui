@@ -1,0 +1,9 @@
+.DS_Store
+node_modules/
+*.log
+*.json.tmp
+# datos personales: nunca van al repo
+diagramas/
+imagenes/
+.historial/
+config.json

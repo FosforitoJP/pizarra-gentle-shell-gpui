@@ -1,0 +1,54 @@
+#!/bin/bash
+# pizarra — abre la pizarra de diagramas en el navegador.
+#   pizarra                  lista de diagramas
+#   pizarra embudo-ventas    abre o crea ~/.pizarra/diagramas/embudo-ventas.json
+#   pizarra ./algo.json      abre o crea ese archivo (cualquier carpeta dentro de tu usuario)
+#   pizarra parar            apaga el servidor
+# Variables: PIZARRA_PUERTO (4777), PIZARRA_DATOS (~/.pizarra), PIZARRA_NO_ABRIR=1 (solo imprime la URL).
+set -euo pipefail
+# carpeta del código: la del script, aunque se llame por un enlace simbólico
+FUENTE="${BASH_SOURCE[0]}"
+while [ -L "$FUENTE" ]; do
+  enlace="$(readlink "$FUENTE")"
+  case "$enlace" in /*) FUENTE="$enlace" ;; *) FUENTE="$(dirname "$FUENTE")/$enlace" ;; esac
+done
+DIR="$(cd "$(dirname "$FUENTE")" && pwd)"
+DATOS="${PIZARRA_DATOS:-$HOME/.pizarra}"
+export PIZARRA_DATOS="$DATOS"
+PUERTO="${PIZARRA_PUERTO:-4777}"
+URL="http://127.0.0.1:$PUERTO"
+mkdir -p "$DATOS/diagramas"
+
+if [ "${1:-}" = "parar" ]; then
+  pkill -f "$DIR/server.py" && echo "pizarra apagada" || echo "no estaba corriendo"
+  exit 0
+fi
+
+if ! curl -sf "$URL/api/ping" >/dev/null 2>&1; then
+  nohup python3 "$DIR/server.py" >"$DATOS/.server.log" 2>&1 &
+  for _ in $(seq 1 40); do curl -sf "$URL/api/ping" >/dev/null 2>&1 && break; sleep 0.1; done
+fi
+
+destino="$URL/"
+if [ -n "${1:-}" ]; then
+  arg="$1"
+  case "$arg" in *.json) ;; *) arg="$arg.json" ;; esac
+  case "$arg" in
+    /*) ruta="$arg" ;;
+    */*) mkdir -p "$(dirname "$arg")"; ruta="$(cd "$(dirname "$arg")" && pwd)/$(basename "$arg")" ;;
+    *) ruta="$DATOS/diagramas/$arg" ;;
+  esac
+  destino="$URL/?f=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$ruta")"
+fi
+
+if [ "${PIZARRA_NO_ABRIR:-}" != "1" ]; then
+  # En Gentle Shell: pestaña con nombre en el panel de la derecha, con tu perfil, y se te devuelve el control.
+  if command -v gentle-browser >/dev/null 2>&1 \
+     && gentle-browser open "$destino" --name pizarra --profile shared >/dev/null 2>&1; then
+    gentle-browser release pizarra >/dev/null 2>&1 || true
+  elif command -v gentle-open >/dev/null 2>&1; then gentle-open "$destino"
+  elif command -v open >/dev/null 2>&1; then open "$destino"
+  elif command -v xdg-open >/dev/null 2>&1; then xdg-open "$destino"
+  fi
+fi
+echo "$destino"

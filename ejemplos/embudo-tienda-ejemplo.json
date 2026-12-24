@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "titulo": "Embudo de Tienda Ejemplo (datos ficticios)",
+  "ordenar": true,
+  "elementos": [
+    {"id": "t", "tipo": "texto", "x": 0, "y": -80, "texto": "Embudo de Tienda Ejemplo", "tam": 28, "negrita": true},
+    {"id": "m1", "tipo": "marco", "x": -30, "y": -30, "w": 820, "h": 160, "texto": "Atracción", "color": "#6aa2ff"},
+    {"id": "anuncios", "tipo": "caja", "x": 0, "y": 20, "texto": "Anuncios en redes", "color": "#6aa2ff"},
+    {"id": "busqueda", "tipo": "caja", "x": 300, "y": 20, "texto": "Búsqueda", "color": "#6aa2ff"},
+    {"id": "correo", "tipo": "caja", "x": 600, "y": 20, "texto": "Correo", "color": "#6aa2ff"},
+    {"id": "landing", "tipo": "caja", "x": 300, "y": 240, "w": 180, "texto": "Página del producto", "color": "#8b80ff", "negrita": true},
+    {"id": "carrito", "tipo": "caja", "x": 300, "y": 420, "texto": "Carrito", "color": "#ff9f43"},
+    {"id": "compra", "tipo": "caja", "x": 300, "y": 600, "texto": "Compra", "color": "#4fd17f", "forma": "elipse", "negrita": true},
+    {"id": "f1", "tipo": "flecha", "desde": "anuncios", "hasta": "landing", "texto": "1.000 visitas"},
+    {"id": "f2", "tipo": "flecha", "desde": "busqueda", "hasta": "landing", "texto": "600 visitas"},
+    {"id": "f3", "tipo": "flecha", "desde": "correo", "hasta": "landing", "texto": "400 visitas", "punteada": true},
+    {"id": "f4", "tipo": "flecha", "desde": "landing", "hasta": "carrito", "texto": "8 %"},
+    {"id": "f5", "tipo": "flecha", "desde": "carrito", "hasta": "compra", "texto": "35 %"},
+    {"id": "n1", "tipo": "nota", "x": 620, "y": 400, "texto": "Idea: probar envío gratis\npara subir el paso del carrito"}
+  ]
+}
