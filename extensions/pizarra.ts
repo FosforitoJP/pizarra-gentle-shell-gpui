@@ -23,9 +23,11 @@ const slug = (s: string) =>
 
 const FORMATO =
 	"Elementos (coordenadas en px, y hacia abajo; x,y = esquina superior izquierda; id corto y único para unir flechas): " +
-	"caja {id,tipo:'caja',x,y,w?=160,h?=80,texto,color?,relleno?,forma?:'rect'|'elipse'|'rombo',negrita?,tam?=16,punteada?}; " +
-	"nota {id,tipo:'nota',x,y,w?=200,h?=150,texto,color?='#f5d565'}; texto {id,tipo:'texto',x,y,texto,tam?=20,negrita?,color?}; " +
-	"flecha {id,tipo:'flecha',desde:idOrigen,hasta:idDestino,texto?,ruta?:'recta'|'codo'|'curva',punteada?,color?}; " +
+	"caja {id,tipo:'caja',x,y,w?=160,h?=80,texto,color?,relleno?,forma?:'rect'|'elipse'|'rombo',negrita?,tam?=16,punteada?,valor?,url?}; " +
+	"nota {id,tipo:'nota',x,y,w?=200,h?=150,texto,color?='#f5d565',valor?,url?}; texto {id,tipo:'texto',x,y,texto,tam?=20,negrita?,color?,url?}; " +
+	"flecha {id,tipo:'flecha',desde:idOrigen,hasta:idDestino,texto?,ruta?:'recta'|'codo'|'curva',punteada?,color?,tasa?:false}; " +
+	"valor = número ≥ 0 (visitas, leads, ventas…; se muestra debajo del texto); una flecha entre dos elementos con valor muestra sola la tasa hasta÷desde ('32 %', junto a su texto), tasa:false la oculta: para embudos pon valor en cada etapa y no escribas el % a mano. " +
+	"url = enlace http(s):// del elemento (informe, campaña, anuncio; se abre con ⌘+clic); imagen también acepta url. " +
 	"marco {id,tipo:'marco',x,y,w,h,texto:'Título de la etapa',color?} (fondo para agrupar una etapa; va detrás); " +
 	"trazo {id,tipo:'trazo',puntos:[[x,y],...],color?,grosor?}. " +
 	"Colores sobre fondo oscuro: #ececf1 blanco, #ff6b5e rojo, #ff9f43 naranja, #f5d565 amarillo, #4fd17f verde, #6aa2ff azul, #8b80ff violeta, #ff6fc8 rosa, #8f93a0 gris. " +
@@ -94,9 +96,21 @@ export default function pizarra(pi: any) {
 					return txt(r.ok ? JSON.stringify(j.doc) : `Error: ${j.error}`);
 				}
 				if (p.accion === "escribir") {
-					const { mtime } = await (await fetch(`${URL_BASE}/api/mtime${q}`)).json();
+					const r0 = await fetch(`${URL_BASE}/api/doc${q}`), anterior = await r0.json();
+					if (!r0.ok) return txt(`No se pudo leer la pizarra: ${anterior.error}`);
+					const mtime = anterior.mtime || 0;
 					if (mtime && !p.reemplazar) return txt(`La pizarra «${slug(p.nombre)}» ya existe. Léela y vuelve a escribirla con reemplazar: true, o usa otro nombre.`);
-					const doc = { version: 1, titulo: p.titulo || p.nombre, elementos: p.elementos || [], ordenar: true }; // la pizarra le da los espacios al abrirla
+					// cada elemento con id, para poder decirle a la pizarra cuáles son nuevos
+					const elementos = (p.elementos || []).map((e: any) =>
+						e && typeof e === "object" && !e.id ? { ...e, id: "n" + Math.random().toString(36).slice(2, 9) } : e);
+					// La pizarra le da los espacios al abrirla: a todo si es nueva; si reemplaza una que existe, solo a lo que
+					// no estaba antes (lo que el usuario ya acomodó no se mueve).
+					let ordenar: true | string[] = true;
+					if (mtime) {
+						const antes = new Set((anterior.doc?.elementos || []).map((e: any) => e && String(e.id)));
+						ordenar = elementos.filter((e: any) => e && e.id != null && !antes.has(String(e.id))).map((e: any) => String(e.id));
+					}
+					const doc = { version: 1, titulo: p.titulo || p.nombre, elementos, ordenar };
 					const r = await fetch(`${URL_BASE}/api/doc${q}`, { method: "POST", headers: { ...CAB, "X-Base-Mtime": String(mtime || 0) }, body: JSON.stringify(doc) });
 					if (!r.ok) return txt(`No se pudo guardar: ${(await r.json()).error}`);
 					await abrir(slug(p.nombre));
