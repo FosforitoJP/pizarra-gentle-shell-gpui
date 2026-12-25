@@ -1,5 +1,11 @@
 # Cambios
 
+## [2.0.1] - 2026-12-25
+
+- El repositorio pasa a llamarse `pizarra-gentle-shell-gpui` (antes `extensiones-gentle-shell`). La dirección vieja
+  redirige sola, así que las instalaciones existentes siguen funcionando; para instalar de cero usa
+  `pi install git:github.com/FosforitoJP/pizarra-gentle-shell-gpui`.
+
 ## [2.0.0] - 2026-12-25
 
 Esta versión corrige tres fallas de seguridad de la 1.0.0. Actualiza cuanto antes: al abrir la pizarra, el comando

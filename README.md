@@ -1,7 +1,9 @@
-# Extensiones para Gentle Shell: Pizarra
+# Pizarra para Gentle Shell (gentle-shell-gpui)
 
-Pizarra de diagramas para [Gentle Shell](https://gentlemanprogramming.com/gentle-hub/) (y Pi). Se abre en el panel
-derecho de la app, la editas a mano como una pizarra y el agente la puede leer y escribir: le pides «hazme un
+Pizarra de diagramas para la app de escritorio [Gentle Shell](https://gentlemanprogramming.com/gentle-shell-desktop/)
+([gentle-shell-gpui](https://github.com/Gentleman-Programming/gentle-shell-gpui)); también funciona con Pi y con
+Gentle Shell en la terminal, abriéndose en el navegador. En la app de escritorio se abre en el panel
+derecho, la editas a mano como una pizarra y el agente la puede leer y escribir: le pides «hazme un
 diagrama del flujo de compra» y aparece dibujado, listo para que lo muevas y lo corrijas.
 
 - Cajas, notas tipo post-it, textos, flechas pegadas a las cajas (rectas, de codo que esquivan o curvas), marcos para
@@ -21,7 +23,7 @@ diagrama del flujo de compra» y aparece dibujado, listo para que lo muevas y lo
 ## Instalación
 
 ```bash
-pi install git:github.com/FosforitoJP/extensiones-gentle-shell
+pi install git:github.com/FosforitoJP/pizarra-gentle-shell-gpui
 ```
 
 Reinicia Gentle Shell para que cargue la extensión.
