@@ -16,6 +16,7 @@ DIR="$(cd "$(dirname "$FUENTE")" && pwd)"
 DATOS="${PIZARRA_DATOS:-$HOME/.pizarra}"
 export PIZARRA_DATOS="$DATOS"
 PUERTO="${PIZARRA_PUERTO:-4777}"
+export PIZARRA_PUERTO="$PUERTO"
 URL="http://127.0.0.1:$PUERTO"
 mkdir -p "$DATOS/diagramas"
 
@@ -24,9 +25,28 @@ if [ "${1:-}" = "parar" ]; then
   exit 0
 fi
 
-if ! curl -sf "$URL/api/ping" >/dev/null 2>&1; then
+# Versión del servidor: la fecha de modificación de server.py (la que tenía al arrancar, según /api/ping, y la del disco).
+# Primero `stat -c` (Linux); en macOS falla sin escribir nada y queda `stat -f`.
+version_disco() { stat -c %Y "$DIR/server.py" 2>/dev/null || stat -f %m "$DIR/server.py"; }
+version_viva() {
+  local r
+  r="$(curl -sf "$URL/api/ping" 2>/dev/null)" || return 1
+  if [[ $r =~ \"version\":\ *\"([0-9]+)\" ]]; then echo "${BASH_REMATCH[1]}"; else echo "sin-version"; fi
+}
+prender() {
   nohup python3 "$DIR/server.py" >"$DATOS/.server.log" 2>&1 &
   for _ in $(seq 1 40); do curl -sf "$URL/api/ping" >/dev/null 2>&1 && break; sleep 0.1; done
+}
+
+if viva="$(version_viva)"; then
+  if [ "$viva" != "$(version_disco)" ]; then
+    # el que corre es de un server.py anterior (o de antes de que hubiera versión): se reinicia con el nuevo
+    pkill -f "$DIR/server.py" || true
+    for _ in $(seq 1 40); do curl -sf "$URL/api/ping" >/dev/null 2>&1 || break; sleep 0.1; done
+    prender
+  fi
+else
+  prender
 fi
 
 destino="$URL/"
