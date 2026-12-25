@@ -1,7 +1,11 @@
 .DS_Store
+# registro local de skills del agente: no es del paquete
+.atl/
 node_modules/
 *.log
 *.json.tmp
+*.tmp
+__pycache__/
 # datos personales: nunca van al repo
 diagramas/
 imagenes/

@@ -1,10 +1,10 @@
 {
   "name": "extensiones-gentle-shell",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Pizarra de diagramas para Gentle Shell: se abre en el panel derecho, la editas a mano y el agente la lee y la escribe.",
   "license": "MIT",
   "keywords": ["pi-package", "gentle-shell-package", "gentle-shell-extension", "pizarra", "diagramas", "whiteboard"],
-  "files": ["extensions/", "ejemplos/", "index.html", "lista.html", "server.py", "pizarra", "README.md", "LICENSE", "CHANGELOG.md"],
+  "files": ["extensions/", "ejemplos/", "js/", "index.html", "lista.html", "server.py", "pizarra", "README.md", "LICENSE", "CHANGELOG.md"],
   "pi": {
     "extensions": ["./extensions/pizarra.ts"]
   }
